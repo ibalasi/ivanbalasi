@@ -1,160 +1,63 @@
-/* ==========================================================================
-   Shared behaviour for every page: theme, mobile nav, image fallbacks,
-   contact details, footer year.
-   ========================================================================== */
+/* Ivan Balasi homepage — photo gallery tabs and click-to-play Vimeo.
+   The question rows are native <details>, so they need no script. */
+(function () {
+  var tabs = Array.prototype.slice.call(document.querySelectorAll('.tabs [role="tab"]'));
+  if (!tabs.length) return;
 
-/* Site settings — edit here, used across all pages. */
-const SITE = {
-  // Leave empty to hide the email row. Example: "hello@ivanbalasi.com"
-  email: "",
-};
+  function show(tab, focus) {
+    tabs.forEach(function (t) {
+      var on = t === tab;
+      t.setAttribute('aria-selected', on ? 'true' : 'false');
+      t.tabIndex = on ? 0 : -1;
+      var panel = document.getElementById(t.getAttribute('aria-controls'));
+      if (panel) panel.hidden = !on;
+    });
+    if (focus) tab.focus();
+  }
 
-/* ---------- Theme: system → light → dark ---------- */
-function initTheme() {
-  const root = document.documentElement;
-  const btn = document.querySelector(".theme-toggle");
-  const order = ["system", "light", "dark"];
-  const labels = { system: "Theme: match system", light: "Theme: light", dark: "Theme: dark" };
-
-  let mode = "system";
-  try { mode = localStorage.getItem("theme") || "system"; } catch (e) { /* storage unavailable */ }
-
-  const apply = (m) => {
-    if (m === "system") root.removeAttribute("data-theme");
-    else root.setAttribute("data-theme", m);
-    if (btn) {
-      btn.dataset.mode = m;
-      btn.setAttribute("aria-label", `${labels[m]}. Change theme`);
-      btn.title = labels[m];
-    }
-  };
-  apply(mode);
-
-  btn?.addEventListener("click", () => {
-    mode = order[(order.indexOf(mode) + 1) % order.length];
-    apply(mode);
-    try { localStorage.setItem("theme", mode); } catch (e) { /* ignore */ }
-  });
-}
-
-/* ---------- Mobile navigation ---------- */
-function initNav() {
-  const toggle = document.querySelector(".menu-toggle");
-  const nav = document.getElementById("site-nav");
-  if (!toggle || !nav) return;
-  const mq = window.matchMedia("(max-width: 60rem)");
-
-  const setOpen = (open) => {
-    toggle.setAttribute("aria-expanded", String(open));
-    toggle.setAttribute("aria-label", open ? "Close menu" : "Open menu");
-    nav.classList.toggle("is-open", open);
-    document.body.classList.toggle("nav-open", open);
-    if (open) nav.querySelector("a")?.focus();
-  };
-
-  toggle.addEventListener("click", () => setOpen(toggle.getAttribute("aria-expanded") !== "true"));
-
-  document.addEventListener("keydown", (e) => {
-    if (e.key === "Escape" && nav.classList.contains("is-open")) {
-      setOpen(false);
-      toggle.focus();
-    }
-  });
-
-  nav.addEventListener("click", (e) => {
-    if (e.target.closest("a")) setOpen(false);
-  });
-
-  // Keep focus inside the open menu (menu + toggle button)
-  document.addEventListener("focusin", (e) => {
-    if (!nav.classList.contains("is-open") || !mq.matches) return;
-    if (!nav.contains(e.target) && e.target !== toggle) toggle.focus();
-  });
-
-  mq.addEventListener("change", () => setOpen(false));
-}
-
-/* ---------- Images: local file → live URL → labelled placeholder ---------- */
-function initImages() {
-  const handle = (img) => {
-    const fallback = img.dataset.fallback;
-    if (fallback && !img.dataset.triedFallback) {
-      img.dataset.triedFallback = "1";
-      img.src = fallback;
-      return;
-    }
-    // Last resort: a saved full-size screenshot for the same project
-    const full = img.closest("[data-full]")?.dataset.full;
-    if (full && !img.dataset.triedFull) {
-      img.dataset.triedFull = "1";
-      img.src = full;
-      return;
-    }
-    img.closest(".media")?.classList.add("is-missing");
-  };
-
-  document.querySelectorAll(".media img").forEach((img) => {
-    img.addEventListener("error", () => handle(img));
-    img.addEventListener("load", () => img.closest(".media")?.classList.remove("is-missing"));
-    // Images that already failed before this script ran
-    if (img.complete && img.naturalWidth === 0 && img.getAttribute("src")) handle(img);
-  });
-}
-
-/* ---------- Contact: email row + copy button ---------- */
-function initContact() {
-  document.querySelectorAll("[data-email-row]").forEach((row) => {
-    if (!SITE.email) { row.remove(); return; }
-    const link = row.querySelector("a");
-    const text = row.querySelector("[data-email-text]");
-    if (link) link.href = `mailto:${SITE.email}`;
-    if (text) text.textContent = SITE.email;
-  });
-
-  document.querySelectorAll("[data-copy-email]").forEach((btn) => {
-    if (!SITE.email) { btn.remove(); return; }
-    const status = document.getElementById(btn.getAttribute("aria-describedby"));
-    btn.addEventListener("click", async () => {
-      try {
-        await navigator.clipboard.writeText(SITE.email);
-        if (status) status.textContent = "Email address copied.";
-      } catch (e) {
-        if (status) status.textContent = `Copy didn't work here. The address is ${SITE.email}`;
-      }
+  tabs.forEach(function (tab, i) {
+    tab.addEventListener('click', function () { show(tab, false); });
+    tab.addEventListener('keydown', function (e) {
+      var next = null;
+      if (e.key === 'ArrowDown' || e.key === 'ArrowRight') next = tabs[(i + 1) % tabs.length];
+      else if (e.key === 'ArrowUp' || e.key === 'ArrowLeft') next = tabs[(i - 1 + tabs.length) % tabs.length];
+      else if (e.key === 'Home') next = tabs[0];
+      else if (e.key === 'End') next = tabs[tabs.length - 1];
+      if (next) { e.preventDefault(); show(next, true); }
     });
   });
-}
+})();
 
-function initYear() {
-  document.querySelectorAll("[data-year]").forEach((el) => { el.textContent = new Date().getFullYear(); });
-}
+/* Click-to-play Vimeo. Only runs where a page may embed Vimeo (a file on your computer, localhost
+   or ivanbalasi.com). Anywhere else the cards stay normal links that open Vimeo in a new tab. */
+(function () {
+  var host = location.hostname.replace(/^www\./, '');
+  var canEmbed = location.protocol === 'file:' || host === 'ivanbalasi.com' || host === 'localhost' || host === '127.0.0.1';
+  var dlg = document.querySelector('dialog.player');
+  var cards = document.querySelectorAll('a.vcard[data-vimeo]');
+  if (!canEmbed || !dlg || typeof dlg.showModal !== 'function' || !cards.length) return;
 
-/* ---------- Yellow / Classic / Creative look switch (Yellow = data-look "bumble") ---------- */
-function initLook() {
-  const root = document.documentElement;
-  const tools = document.querySelector(".header-tools");
-  if (!tools) return;
-  const wrap = document.createElement("div");
-  wrap.className = "look-switch";
-  wrap.setAttribute("role", "group");
-  wrap.setAttribute("aria-label", "Site style");
-  wrap.innerHTML = '<button type="button" data-look="bumble">Yellow</button><button type="button" data-look="classic">Classic</button><button type="button" data-look="bold">Creative</button>';
-  tools.prepend(wrap);
-  const sync = () => wrap.querySelectorAll("button").forEach((b) =>
-    b.setAttribute("aria-pressed", String(b.dataset.look === (root.dataset.look || "bumble"))));
-  wrap.addEventListener("click", (e) => {
-    const b = e.target.closest("button");
-    if (!b) return;
-    root.dataset.look = b.dataset.look;
-    try { localStorage.setItem("look-v2", b.dataset.look); } catch (err) { /* ignore */ }
-    sync();
+  var frame = dlg.querySelector('.player__frame');
+  var openLink = dlg.querySelector('.player__open');
+
+  function stop() { frame.innerHTML = ''; }
+
+  cards.forEach(function (card) {
+    card.addEventListener('click', function (e) {
+      e.preventDefault();
+      var f = document.createElement('iframe');
+      f.src = 'https://player.vimeo.com/video/' + card.dataset.vimeo + '?h=' + card.dataset.hash + '&autoplay=1&dnt=1';
+      f.title = card.dataset.title || 'Video';
+      f.allow = 'autoplay; fullscreen; picture-in-picture';
+      f.setAttribute('allowfullscreen', '');
+      stop();
+      frame.appendChild(f);
+      openLink.href = card.href;
+      dlg.showModal();
+    });
   });
-  sync();
-}
 
-initTheme();
-initLook();
-initNav();
-initImages();
-initContact();
-initYear();
+  dlg.querySelector('.player__close').addEventListener('click', function () { dlg.close(); });
+  dlg.addEventListener('click', function (e) { if (e.target === dlg) dlg.close(); });
+  dlg.addEventListener('close', stop);
+})();
