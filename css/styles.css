@@ -360,3 +360,7 @@ a.vcard:hover{filter:brightness(1.04)}
 @media (max-width:720px){
   .av__inner{margin-top:34px}
 }
+
+/* video section intro */
+.av__intro{position:relative;z-index:2;text-align:center;color:var(--blush);max-width:44ch;margin:18px auto 0;font-size:1.1rem}
+.av__inner{margin-top:28px}
