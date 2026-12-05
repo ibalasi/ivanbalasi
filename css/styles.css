@@ -10,6 +10,7 @@
   --blush:#fce5df;
   --lilac:#d1cfe4;
   --magenta:#db3c8a;
+  --magenta-deep:#c92c7a; /* card fill behind small cream text: 4.85:1 */
   --berry:#a3155c;
   --yellow:#ffd23f;
   --navy:#14213d;
@@ -70,7 +71,7 @@ a:focus-visible,summary:focus-visible,button:focus-visible,[tabindex]:focus-visi
 .hero{position:relative;background:var(--pink);padding:var(--gutter);padding-bottom:70px;display:flex;flex-direction:column;align-items:center;overflow:hidden}
 .hero__mark{width:80%;margin:0 auto;padding-top:20px}
 .tone-yellow{background:var(--yellow)}
-.tone-magenta{background:#db3c8a;color:var(--cream)}
+.tone-magenta{background:var(--magenta-deep);color:var(--cream)}
 .tone-lilac{background:var(--lilac)}
 
 .sticker__dot{position:absolute;border-radius:50%;background:var(--cream)}
@@ -106,7 +107,7 @@ a:focus-visible,summary:focus-visible,button:focus-visible,[tabindex]:focus-visi
 .wcard:nth-child(3){transform:rotate(-1deg)}
 .wcard:nth-child(4){transform:rotate(2deg);margin-top:30px}
 .wcard:nth-child(5){transform:rotate(-1.5deg)}
-.tone-magenta{--bg:var(--magenta);--fg:var(--cream);--chip-bg:var(--cream);--chip-fg:var(--berry)}
+.tone-magenta{--bg:var(--magenta-deep);--fg:var(--cream);--chip-bg:var(--cream);--chip-fg:var(--berry)}
 .tone-yellow{--bg:var(--yellow);--fg:var(--navy);--chip-bg:var(--cream);--chip-fg:var(--navy)}
 .tone-lilac{--bg:var(--lilac);--fg:var(--navy);--chip-bg:var(--navy);--chip-fg:var(--lilac)}
 .tone-blush{--bg:var(--blush);--fg:var(--navy);--chip-bg:var(--yellow);--chip-fg:var(--navy)}
@@ -129,7 +130,6 @@ a:focus-visible,summary:focus-visible,button:focus-visible,[tabindex]:focus-visi
 .kcard:nth-child(2){transform:rotate(2.5deg);margin-top:40px}
 .kcard:nth-child(3){transform:rotate(-2deg)}
 .kcard:nth-child(4){transform:rotate(3deg);margin-top:40px}
-.kcard:nth-child(3){--num:var(--blush)}
 .kcard:nth-child(4){--num:var(--blush)}
 
 /* ---------- 5a design ---------- */
@@ -154,7 +154,7 @@ a:focus-visible,summary:focus-visible,button:focus-visible,[tabindex]:focus-visi
 .piece__more{display:block;margin-top:8px;font-size:12px;font-weight:700;line-height:.85}
 .piece__more--plain{font-weight:500}
 .pieces li{list-style:none}
-.pieces .tone-magenta{--chip-bg:var(--cream);--chip-fg:var(--magenta)}
+.pieces .tone-magenta{--chip-bg:var(--cream);--chip-fg:var(--berry)}
 .pieces .tone-yellow{--chip-bg:var(--navy);--chip-fg:var(--yellow)}
 .pieces .tone-cream{--chip-bg:var(--navy);--chip-fg:var(--cream)}
 .pieces .tone-navy{--chip-bg:var(--cream);--chip-fg:var(--navy)}
@@ -208,7 +208,7 @@ a.vcard:hover{filter:brightness(1.04)}
 .t1{transform:rotate(-1.5deg)}.t2{transform:rotate(1deg);margin-top:30px}.t3{transform:rotate(-1deg)}
 .t4{transform:rotate(1.5deg)}.t5{transform:rotate(-1deg);margin-top:30px}
 .t6{transform:rotate(-1deg)}.t7{transform:rotate(1deg);margin-top:40px}
-.tone-magenta-dark{--bg:var(--magenta)}
+.tone-magenta-dark{--bg:var(--magenta-deep)}
 
 /* ---------- 7 questions ---------- */
 .faq{background:var(--cream);padding:clamp(80px,20vw,280px) var(--gutter);display:flex;flex-wrap:wrap;gap:60px;justify-content:center}
